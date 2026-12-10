@@ -11056,7 +11056,11 @@ var defaultInputs = {
       {
         types: ["string"],
         format: "date-time"
-      }
+      },
+      { types: ["string"], widget: "date-time" },
+      { types: ["string"], widget: "date-time", format: "date-time" },
+      { types: ["string"], widget: "alt-datetime" },
+      { types: ["string"], widget: "alt-datetime", format: "date-time" }
     ],
     defaultDataSchema: {
       format: "date-time"
@@ -11072,7 +11076,11 @@ var defaultInputs = {
       {
         types: ["string"],
         format: "date"
-      }
+      },
+      { types: ["string"], widget: "date" },
+      { types: ["string"], widget: "date", format: "date" },
+      { types: ["string"], widget: "alt-date" },
+      { types: ["string"], widget: "alt-date", format: "date" }
     ],
     defaultDataSchema: {
       format: "date"
@@ -11103,7 +11111,10 @@ var defaultInputs = {
     matchIf: [
       {
         types: ["boolean"]
-      }
+      },
+      { types: ["boolean"], widget: "checkbox" },
+      { types: ["boolean"], widget: "radio" },
+      { types: ["boolean"], widget: "select" }
     ],
     defaultDataSchema: {},
     defaultUiSchema: {},
@@ -11152,6 +11163,11 @@ var defaultInputs = {
     matchIf: [
       {
         types: ["string", "number", "integer", "array", "boolean", "null"],
+        enum: true
+      },
+      {
+        types: ["string", "number", "integer", "array", "boolean", "null"],
+        widget: "select",
         enum: true
       }
     ],
@@ -11806,6 +11822,16 @@ var shortAnswerInput = {
       ...["email", "hostname", "uri", "regex"].map((format) => ({
         types: ["string"],
         format
+      })),
+      // widgets that only change the input's HTML type, with or without the matching format
+      ...["text", "email", "uri"].map((widget) => ({
+        types: ["string"],
+        widget
+      })),
+      ...["email", "uri"].map((format) => ({
+        types: ["string"],
+        widget: format,
+        format
       }))
     ],
     defaultDataSchema: {},
@@ -12129,7 +12155,9 @@ var numberInputs = {
       {
         types: ["integer"],
         widget: "number"
-      }
+      },
+      { types: ["integer"], widget: "updown" },
+      { types: ["integer"], widget: "range" }
     ],
     defaultDataSchema: {},
     defaultUiSchema: {},
@@ -12142,7 +12170,9 @@ var numberInputs = {
     matchIf: [
       {
         types: ["number"]
-      }
+      },
+      { types: ["number"], widget: "updown" },
+      { types: ["number"], widget: "range" }
     ],
     defaultDataSchema: {},
     defaultUiSchema: {},

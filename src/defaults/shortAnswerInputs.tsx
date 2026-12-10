@@ -223,6 +223,16 @@ const shortAnswerInput: { [key: string]: FormInput } = {
         types: ["string"] as DataType[],
         format,
       })),
+      // widgets that only change the input's HTML type, with or without the matching format
+      ...["text", "email", "uri"].map((widget) => ({
+        types: ["string"] as DataType[],
+        widget,
+      })),
+      ...["email", "uri"].map((format) => ({
+        types: ["string"] as DataType[],
+        widget: format,
+        format,
+      })),
     ],
     defaultDataSchema: {},
     defaultUiSchema: {},
