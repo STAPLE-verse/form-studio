@@ -233,7 +233,9 @@ export function FormStudioUI({
         </div>
       )}
 
-      <div className="flex-1 w-full min-h-0 overflow-y-auto overflow-x-hidden p-6">
+      <div
+        className={`flex-1 w-full min-h-0 overflow-y-auto overflow-x-hidden p-6 ${activeTab === "builder" ? "!pt-0" : ""}`}
+      >
         {activeTab === "builder" && (
           <div className="block" data-studio-panel="builder">
             <StudioPanelErrorBoundary panelName="Visual Builder" resetKey={panelResetKey}>

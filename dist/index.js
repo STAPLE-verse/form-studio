@@ -1123,7 +1123,7 @@ var require_react_is_development = __commonJS({
         var ContextProvider = REACT_PROVIDER_TYPE;
         var Element = REACT_ELEMENT_TYPE;
         var ForwardRef = REACT_FORWARD_REF_TYPE;
-        var Fragment4 = REACT_FRAGMENT_TYPE;
+        var Fragment3 = REACT_FRAGMENT_TYPE;
         var Lazy = REACT_LAZY_TYPE;
         var Memo = REACT_MEMO_TYPE;
         var Portal = REACT_PORTAL_TYPE;
@@ -1191,7 +1191,7 @@ var require_react_is_development = __commonJS({
         exports2.ContextProvider = ContextProvider;
         exports2.Element = Element;
         exports2.ForwardRef = ForwardRef;
-        exports2.Fragment = Fragment4;
+        exports2.Fragment = Fragment3;
         exports2.Lazy = Lazy;
         exports2.Memo = Memo;
         exports2.Portal = Portal;
@@ -10712,7 +10712,7 @@ function Add({
                     value: "section",
                     label: labels?.addSectionLabel ?? "Section"
                   },
-                  ...canCopy ? [{ value: "copy", label: "From another form" }] : []
+                  ...canCopy ? [{ value: "copy", label: "Copy from..." }] : []
                 ],
                 onChange: (selection) => {
                   setCreateChoice(selection);
@@ -12361,8 +12361,12 @@ var controlAppearanceClass = "border border-primary bg-base-300 transition-shado
 var builderControlAppearanceClass = "[&_.input]:border [&_.input:not(.input-error)]:border-primary [&_.input]:bg-base-300 [&_.input]:transition-shadow [&_.input:focus]:border-primary [&_.input:focus]:outline-none [&_.input:focus]:ring-2 [&_.input:focus]:ring-primary/40 [&_.input:focus]:ring-offset-1 [&_.input:focus]:ring-offset-base-100 [&_.textarea]:border [&_.textarea]:border-primary [&_.textarea]:bg-base-300 [&_.textarea]:transition-shadow [&_.textarea:focus]:border-primary [&_.textarea:focus]:outline-none [&_.textarea:focus]:ring-2 [&_.textarea:focus]:ring-primary/40 [&_.textarea:focus]:ring-offset-1 [&_.textarea:focus]:ring-offset-base-100 [&_.select]:border [&_.select]:border-primary [&_.select]:bg-base-300 [&_.select]:transition-shadow [&_.select:focus]:border-primary [&_.select:focus]:outline-none [&_.select:focus]:ring-2 [&_.select:focus]:ring-primary/40 [&_.select:focus]:ring-offset-1 [&_.select:focus]:ring-offset-base-100";
 
 // src/FormBuilder.tsx
-import { ArrowUturnLeftIcon, ArrowUturnRightIcon } from "@heroicons/react/24/outline";
-import { Fragment as Fragment2, jsx as jsx30, jsxs as jsxs24 } from "react/jsx-runtime";
+import {
+  ArrowUturnLeftIcon,
+  ArrowUturnRightIcon,
+  DocumentDuplicateIcon as DocumentDuplicateIcon2
+} from "@heroicons/react/24/outline";
+import { jsx as jsx30, jsxs as jsxs24 } from "react/jsx-runtime";
 function FormBuilder({
   schema,
   uiSchema,
@@ -12424,6 +12428,10 @@ function FormBuilder({
     return () => document.removeEventListener("keydown", onKeyDown);
   }, [undo, redo]);
   const isFirstRender = React20.useRef(true);
+  const [copyOpen, setCopyOpen] = React20.useState(false);
+  const itemSource = mods?.itemSource;
+  const hasItems = Object.keys(schemaData.properties ?? {}).length > 0;
+  const showToolbar = !!formStudio || hasItems || !!itemSource;
   const addProperties = {
     schema: schemaData,
     uischema: uiSchemaData,
@@ -12448,6 +12456,96 @@ function FormBuilder({
     {
       className: `formBuilder ${builderControlAppearanceClass} ${className || ""}`,
       children: [
+        showToolbar && /* @__PURE__ */ jsxs24(
+          "div",
+          {
+            className: "sticky z-20 mb-4 flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-base-300 bg-base-100 py-3",
+            style: { top: "var(--form-studio-toolbar-top, 0px)" },
+            "data-test": "builder-toolbar",
+            children: [
+              formStudio && /* @__PURE__ */ jsxs24("div", { className: "flex gap-2", "data-test": "undo-redo-controls", children: [
+                /* @__PURE__ */ jsxs24(
+                  "button",
+                  {
+                    type: "button",
+                    className: "btn text-base btn-primary",
+                    disabled: !formStudio.canUndo,
+                    onClick: formStudio.undo,
+                    title: "Undo the last change (Ctrl/Cmd+Z)",
+                    children: [
+                      /* @__PURE__ */ jsx30(ArrowUturnLeftIcon, { className: "h-5 w-5", "aria-hidden": "true" }),
+                      "Undo"
+                    ]
+                  }
+                ),
+                /* @__PURE__ */ jsxs24(
+                  "button",
+                  {
+                    type: "button",
+                    className: "btn text-base btn-secondary",
+                    disabled: !formStudio.canRedo,
+                    onClick: formStudio.redo,
+                    title: "Redo (Ctrl/Cmd+Shift+Z)",
+                    children: [
+                      /* @__PURE__ */ jsx30(ArrowUturnRightIcon, { className: "h-5 w-5", "aria-hidden": "true" }),
+                      "Redo"
+                    ]
+                  }
+                )
+              ] }),
+              hasItems && /* @__PURE__ */ jsxs24("div", { className: "flex gap-2", "data-test": "collapse-all-controls", children: [
+                /* @__PURE__ */ jsx30(
+                  "button",
+                  {
+                    type: "button",
+                    className: "btn text-base btn-primary",
+                    onClick: () => setCollapseAll((prev) => ({ version: prev.version + 1, open: true })),
+                    children: "Expand all"
+                  }
+                ),
+                /* @__PURE__ */ jsx30(
+                  "button",
+                  {
+                    type: "button",
+                    className: "btn text-base btn-secondary",
+                    onClick: () => setCollapseAll((prev) => ({ version: prev.version + 1, open: false })),
+                    children: "Collapse all"
+                  }
+                )
+              ] }),
+              itemSource && /* @__PURE__ */ jsxs24(
+                "button",
+                {
+                  type: "button",
+                  className: "btn text-base btn-primary",
+                  onClick: () => setCopyOpen(true),
+                  title: "Copy items from another form to the end of this one",
+                  children: [
+                    /* @__PURE__ */ jsx30(DocumentDuplicateIcon2, { className: "h-5 w-5", "aria-hidden": "true" }),
+                    "Copy from..."
+                  ]
+                }
+              ),
+              hasItems && /* @__PURE__ */ jsxs24("p", { className: "text-base text-base-content/90", "data-test": "duplicate-help", children: [
+                "To copy a question in this form, use the",
+                " ",
+                /* @__PURE__ */ jsx30(DocumentDuplicateIcon2, { className: "inline w-5 h-5 align-text-bottom text-secondary", "aria-label": "duplicate" }),
+                " ",
+                "button at the bottom of that question."
+              ] })
+            ]
+          }
+        ),
+        itemSource && /* @__PURE__ */ jsx30(
+          CopyFromFormModal,
+          {
+            isOpen: copyOpen,
+            onClose: () => setCopyOpen(false),
+            itemSource,
+            categoryHash,
+            onCopy: (contents, names) => addCopiedItems(addProperties, contents, names)
+          }
+        ),
         /* @__PURE__ */ jsxs24(
           "div",
           {
@@ -12508,123 +12606,69 @@ function FormBuilder({
           }
         ),
         /* @__PURE__ */ jsx30(FormExtensionOutlet, { schema: schemaData, uiSchema: uiSchemaData }),
-        /* @__PURE__ */ jsx30(CollapseAllContext.Provider, { value: collapseAll, children: /* @__PURE__ */ jsxs24("div", { className: "form-body formBody mt-6", children: [
-          (formStudio || schemaData.properties && Object.keys(schemaData.properties).length > 0) && /* @__PURE__ */ jsxs24("div", { className: "flex flex-wrap items-center justify-between gap-2 mb-4", children: [
-            /* @__PURE__ */ jsx30("div", { className: "flex gap-2", "data-test": "undo-redo-controls", children: formStudio && /* @__PURE__ */ jsxs24(Fragment2, { children: [
-              /* @__PURE__ */ jsxs24(
-                "button",
-                {
-                  type: "button",
-                  className: "btn text-base btn-primary",
-                  disabled: !formStudio.canUndo,
-                  onClick: formStudio.undo,
-                  title: "Undo the last change (Ctrl/Cmd+Z)",
-                  children: [
-                    /* @__PURE__ */ jsx30(ArrowUturnLeftIcon, { className: "h-5 w-5", "aria-hidden": "true" }),
-                    "Undo"
-                  ]
-                }
-              ),
-              /* @__PURE__ */ jsxs24(
-                "button",
-                {
-                  type: "button",
-                  className: "btn text-base btn-secondary",
-                  disabled: !formStudio.canRedo,
-                  onClick: formStudio.redo,
-                  title: "Redo (Ctrl/Cmd+Shift+Z)",
-                  children: [
-                    /* @__PURE__ */ jsx30(ArrowUturnRightIcon, { className: "h-5 w-5", "aria-hidden": "true" }),
-                    "Redo"
-                  ]
-                }
-              )
-            ] }) }),
-            schemaData.properties && Object.keys(schemaData.properties).length > 0 && /* @__PURE__ */ jsxs24("div", { className: "flex gap-2", "data-test": "collapse-all-controls", children: [
-              /* @__PURE__ */ jsx30(
-                "button",
-                {
-                  type: "button",
-                  className: "btn text-base btn-primary",
-                  onClick: () => setCollapseAll((prev) => ({ version: prev.version + 1, open: true })),
-                  children: "Expand all"
-                }
-              ),
-              /* @__PURE__ */ jsx30(
-                "button",
-                {
-                  type: "button",
-                  className: "btn text-base btn-secondary",
-                  onClick: () => setCollapseAll((prev) => ({ version: prev.version + 1, open: false })),
-                  children: "Collapse all"
-                }
-              )
-            ] })
-          ] }),
-          /* @__PURE__ */ jsx30(
-            DragDropContext2,
-            {
-              onDragEnd: (result) => onDragEnd(result, {
-                schema: schemaData,
-                uischema: uiSchemaData,
-                onChange: (newSchema, newUiSchema) => onChange(stringify(newSchema), stringify(newUiSchema)),
-                definitionData: schemaData.definitions,
-                definitionUi: uiSchemaData.definitions,
-                categoryHash
-              }),
-              children: /* @__PURE__ */ jsx30(Droppable2, { droppableId: "droppable", type: DROPPABLE_TYPE, children: (providedDroppable) => /* @__PURE__ */ jsxs24(
-                "div",
-                {
-                  ref: providedDroppable.innerRef,
-                  ...providedDroppable.droppableProps,
-                  className: "mb-4",
-                  children: [
-                    generateElementComponentsFromSchemas({
-                      schemaData,
-                      uiSchemaData,
-                      onChange: (newSchema, newUiSchema) => onChange(stringify(newSchema), stringify(newUiSchema)),
-                      definitionData: schemaData.definitions,
-                      definitionUi: uiSchemaData.definitions,
-                      path: "root",
-                      fieldPointer: "",
-                      cardOpenState,
-                      setCardOpenState,
-                      allFormInputs,
-                      mods,
-                      categoryHash,
-                      Card,
-                      Section
-                    }).map((element, index) => (
-                      // @ts-ignore: suppress key error, can't change key assignment
-                      /* @__PURE__ */ jsx30(
-                        Draggable2,
-                        {
-                          draggableId: element.key,
-                          index,
-                          isDragDisabled: element.props.compatibility !== void 0,
-                          children: (providedDraggable, snapshot) => /* @__PURE__ */ jsx30(
-                            "div",
-                            {
-                              ref: providedDraggable.innerRef,
-                              ...providedDraggable.draggableProps,
-                              style: providedDraggable.draggableProps.style,
-                              className: `pb-4 ${snapshot.isDragging && !snapshot.isDropAnimating ? "opacity-60" : ""}`,
-                              children: React20.cloneElement(element, {
-                                dragHandleProps: providedDraggable.dragHandleProps
-                              })
-                            }
-                          )
-                        },
-                        element.key
-                      )
-                    )),
-                    providedDroppable.placeholder
-                  ]
-                }
-              ) })
-            }
-          )
-        ] }) }),
+        /* @__PURE__ */ jsx30(CollapseAllContext.Provider, { value: collapseAll, children: /* @__PURE__ */ jsx30("div", { className: "form-body formBody mt-6", children: /* @__PURE__ */ jsx30(
+          DragDropContext2,
+          {
+            onDragEnd: (result) => onDragEnd(result, {
+              schema: schemaData,
+              uischema: uiSchemaData,
+              onChange: (newSchema, newUiSchema) => onChange(stringify(newSchema), stringify(newUiSchema)),
+              definitionData: schemaData.definitions,
+              definitionUi: uiSchemaData.definitions,
+              categoryHash
+            }),
+            children: /* @__PURE__ */ jsx30(Droppable2, { droppableId: "droppable", type: DROPPABLE_TYPE, children: (providedDroppable) => /* @__PURE__ */ jsxs24(
+              "div",
+              {
+                ref: providedDroppable.innerRef,
+                ...providedDroppable.droppableProps,
+                className: "mb-4",
+                children: [
+                  generateElementComponentsFromSchemas({
+                    schemaData,
+                    uiSchemaData,
+                    onChange: (newSchema, newUiSchema) => onChange(stringify(newSchema), stringify(newUiSchema)),
+                    definitionData: schemaData.definitions,
+                    definitionUi: uiSchemaData.definitions,
+                    path: "root",
+                    fieldPointer: "",
+                    cardOpenState,
+                    setCardOpenState,
+                    allFormInputs,
+                    mods,
+                    categoryHash,
+                    Card,
+                    Section
+                  }).map((element, index) => (
+                    // @ts-ignore: suppress key error, can't change key assignment
+                    /* @__PURE__ */ jsx30(
+                      Draggable2,
+                      {
+                        draggableId: element.key,
+                        index,
+                        isDragDisabled: element.props.compatibility !== void 0,
+                        children: (providedDraggable, snapshot) => /* @__PURE__ */ jsx30(
+                          "div",
+                          {
+                            ref: providedDraggable.innerRef,
+                            ...providedDraggable.draggableProps,
+                            style: providedDraggable.draggableProps.style,
+                            className: `pb-4 ${snapshot.isDragging && !snapshot.isDropAnimating ? "opacity-60" : ""}`,
+                            children: React20.cloneElement(element, {
+                              dragHandleProps: providedDraggable.dragHandleProps
+                            })
+                          }
+                        )
+                      },
+                      element.key
+                    )
+                  )),
+                  providedDroppable.placeholder
+                ]
+              }
+            ) })
+          }
+        ) }) }),
         /* @__PURE__ */ jsxs24("div", { className: "form-footer formFooter", children: [
           !hideAddButton && mods?.components?.add && mods.components.add(addProperties),
           !mods?.components?.add && /* @__PURE__ */ jsx30(
@@ -26466,7 +26510,7 @@ import { useCallback as useCallback18 } from "react";
 import {
   ArrowDownIcon,
   ArrowUpIcon,
-  DocumentDuplicateIcon as DocumentDuplicateIcon2,
+  DocumentDuplicateIcon as DocumentDuplicateIcon3,
   PlusIcon as PlusIcon4,
   TrashIcon as TrashIcon3,
   XMarkIcon as XMarkIcon5
@@ -26729,7 +26773,7 @@ function MyCopyButton(props) {
       className: `${actionButtonClassName} btn-square btn-ghost border border-base-300 ${className || ""}`,
       title: label,
       "aria-label": label,
-      children: /* @__PURE__ */ jsx31(DocumentDuplicateIcon2, { className: "h-4 w-4", "aria-hidden": "true" })
+      children: /* @__PURE__ */ jsx31(DocumentDuplicateIcon3, { className: "h-4 w-4", "aria-hidden": "true" })
     }
   );
 }
@@ -27468,26 +27512,32 @@ function FormStudioUI({
         diagnostic.message
       ] }, `${diagnostic.source}-${diagnostic.code}-${index}`)) })
     ] }) }) }),
-    /* @__PURE__ */ jsxs28("div", { className: "flex-1 w-full min-h-0 overflow-y-auto overflow-x-hidden p-6", children: [
-      activeTab === "builder" && /* @__PURE__ */ jsx36("div", { className: "block", "data-studio-panel": "builder", children: /* @__PURE__ */ jsx36(StudioPanelErrorBoundary, { panelName: "Visual Builder", resetKey: panelResetKey, children: /* @__PURE__ */ jsx36(
-        FormBuilder,
-        {
-          schema: typeof state.schema === "string" ? state.schema : JSON.stringify(state.schema),
-          uiSchema: typeof state.uiSchema === "string" ? state.uiSchema : JSON.stringify(state.uiSchema),
-          onChange: (newSchemaStr, newUiSchemaStr) => {
-            try {
-              setSchema(JSON.parse(newSchemaStr));
-              setUiSchema(JSON.parse(newUiSchemaStr));
-            } catch (e) {
-              console.error("Failed to parse schema from FormBuilder", e);
+    /* @__PURE__ */ jsxs28(
+      "div",
+      {
+        className: `flex-1 w-full min-h-0 overflow-y-auto overflow-x-hidden p-6 ${activeTab === "builder" ? "!pt-0" : ""}`,
+        children: [
+          activeTab === "builder" && /* @__PURE__ */ jsx36("div", { className: "block", "data-studio-panel": "builder", children: /* @__PURE__ */ jsx36(StudioPanelErrorBoundary, { panelName: "Visual Builder", resetKey: panelResetKey, children: /* @__PURE__ */ jsx36(
+            FormBuilder,
+            {
+              schema: typeof state.schema === "string" ? state.schema : JSON.stringify(state.schema),
+              uiSchema: typeof state.uiSchema === "string" ? state.uiSchema : JSON.stringify(state.uiSchema),
+              onChange: (newSchemaStr, newUiSchemaStr) => {
+                try {
+                  setSchema(JSON.parse(newSchemaStr));
+                  setUiSchema(JSON.parse(newUiSchemaStr));
+                } catch (e) {
+                  console.error("Failed to parse schema from FormBuilder", e);
+                }
+              },
+              mods
             }
-          },
-          mods
-        }
-      ) }) }),
-      /* @__PURE__ */ jsx36("div", { className: activeTab === "json" ? "block h-full" : "hidden", children: hasVisitedJson && /* @__PURE__ */ jsx36(Suspense, { fallback: /* @__PURE__ */ jsx36(JsonEditorFallback, {}), children: /* @__PURE__ */ jsx36(JsonEditor2, {}) }) }),
-      activeTab === "preview" && /* @__PURE__ */ jsx36("div", { className: "block", "data-studio-panel": "preview", children: /* @__PURE__ */ jsx36(StudioPanelErrorBoundary, { panelName: "Live Preview", resetKey: panelResetKey, children: /* @__PURE__ */ jsx36(FormPreview, {}) }) })
-    ] }),
+          ) }) }),
+          /* @__PURE__ */ jsx36("div", { className: activeTab === "json" ? "block h-full" : "hidden", children: hasVisitedJson && /* @__PURE__ */ jsx36(Suspense, { fallback: /* @__PURE__ */ jsx36(JsonEditorFallback, {}), children: /* @__PURE__ */ jsx36(JsonEditor2, {}) }) }),
+          activeTab === "preview" && /* @__PURE__ */ jsx36("div", { className: "block", "data-studio-panel": "preview", children: /* @__PURE__ */ jsx36(StudioPanelErrorBoundary, { panelName: "Live Preview", resetKey: panelResetKey, children: /* @__PURE__ */ jsx36(FormPreview, {}) }) })
+        ]
+      }
+    ),
     extensionDiagnostics.length > 0 && /* @__PURE__ */ jsx36("div", { className: "px-6 pb-6", children: /* @__PURE__ */ jsx36(FormStudioDiagnostics, {}) })
   ] });
 }
