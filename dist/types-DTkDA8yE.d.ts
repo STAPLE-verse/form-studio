@@ -1,4 +1,4 @@
-import { FunctionComponent, ReactElement, ComponentType } from 'react';
+import { FunctionComponent, ReactElement, ReactNode, ComponentType } from 'react';
 
 type LocalReferenceResolutionStatus = "resolved" | "unresolved" | "unsupportedLocal" | "external" | "cycle";
 
@@ -318,6 +318,8 @@ interface Mods {
     newElementDefaultUiSchema?: {
         [key: string]: any;
     };
+    /** Host controls, such as a Save button, shown at the right of the builder toolbar. */
+    toolbarActions?: ReactNode;
     /** Lets the user copy items from their other forms. Omit to hide the option. */
     itemSource?: ItemSource;
 }

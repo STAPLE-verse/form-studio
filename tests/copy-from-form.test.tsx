@@ -173,4 +173,19 @@ describe("builder toolbar", () => {
 
     expect(screen.queryByRole("button", { name: "Copy from..." })).toBeNull()
   })
+
+  test("shows the host's toolbar actions", () => {
+    render(
+      <FormBuilder
+        schema="{}"
+        uiSchema="{}"
+        onChange={() => undefined}
+        mods={{ toolbarActions: <button type="button">Save Form</button> }}
+      />
+    )
+
+    expect(
+      screen.getByRole("button", { name: "Save Form" }).closest('[data-test="builder-toolbar"]')
+    ).toBeTruthy()
+  })
 })

@@ -38,7 +38,9 @@ const schema = JSON.stringify({
 
 // An open Collapse renders its body in a `block mt-4 pt-4` container; closed is `hidden`
 const openCount = (container: HTMLElement) =>
-  container.querySelectorAll("div.block.mt-4.pt-4.border-t").length
+  Array.from(container.querySelectorAll("div.block.mt-4.pt-4.border-t")).filter(
+    (body) => !body.closest('[data-test="form-head"]')
+  ).length
 
 describe("collapse all / expand all", () => {
   afterEach(cleanup)
@@ -77,5 +79,20 @@ describe("collapse all / expand all", () => {
   test("shows no controls for an empty form", () => {
     render(<FormBuilder schema="{}" uiSchema="{}" onChange={() => undefined} />)
     expect(screen.queryByText("Expand all")).toBeNull()
+  })
+
+  test("form details start open and follow collapse all, expand all and their own header", () => {
+    render(<FormBuilder schema={schema} uiSchema="{}" onChange={() => undefined} />)
+    const header = screen.getByRole("button", { name: /Form details/ })
+    expect(header.getAttribute("aria-expanded")).toBe("true")
+
+    fireEvent.click(screen.getByText("Collapse all"))
+    expect(header.getAttribute("aria-expanded")).toBe("false")
+
+    fireEvent.click(screen.getByText("Expand all"))
+    expect(header.getAttribute("aria-expanded")).toBe("true")
+
+    fireEvent.click(header)
+    expect(header.getAttribute("aria-expanded")).toBe("false")
   })
 })
