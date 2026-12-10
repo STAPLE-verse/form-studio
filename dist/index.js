@@ -10694,7 +10694,7 @@ function Add({
         {
           ref: popoverRef,
           style: { position: "absolute", top: popoverPos.top, left: popoverPos.left },
-          className: "z-10 p-4 shadow-xl bg-base-100 rounded-box w-64 border border-base-300",
+          className: "z-[1040] p-4 shadow-xl bg-base-100 rounded-box w-64 border border-base-300",
           children: [
             /* @__PURE__ */ jsx20("div", { className: "font-bold text-center mb-4 border-b pb-2", children: "Create New" }),
             /* @__PURE__ */ jsx20(
@@ -12438,6 +12438,10 @@ function FormBuilder({
     open: false
   });
   useCollapseAllSync(setCardOpenState, collapseAll);
+  const [detailsOpen, setDetailsOpen] = React20.useState(true);
+  useEffect3(() => {
+    if (collapseAll.version > 0) setDetailsOpen(collapseAll.open);
+  }, [collapseAll]);
   const formStudio = useOptionalFormStudio();
   const undo = formStudio?.undo;
   const redo = formStudio?.redo;
@@ -12461,7 +12465,8 @@ function FormBuilder({
   const [copyOpen, setCopyOpen] = React20.useState(false);
   const itemSource = mods?.itemSource;
   const hasItems = Object.keys(schemaData.properties ?? {}).length > 0;
-  const showToolbar = !!formStudio || hasItems || !!itemSource;
+  const toolbarActions = mods?.toolbarActions;
+  const showToolbar = !!formStudio || hasItems || !!itemSource || !!toolbarActions;
   const addProperties = {
     schema: schemaData,
     uischema: uiSchemaData,
@@ -12556,7 +12561,8 @@ function FormBuilder({
                   ]
                 }
               ),
-              hasItems && /* @__PURE__ */ jsxs24("p", { className: "text-base text-base-content/90", "data-test": "duplicate-help", children: [
+              toolbarActions && /* @__PURE__ */ jsx30("div", { className: "ml-auto flex gap-2", children: toolbarActions }),
+              hasItems && /* @__PURE__ */ jsxs24("p", { className: "basis-full text-base text-base-content/90", "data-test": "duplicate-help", children: [
                 "To copy a question in this form, use the",
                 " ",
                 /* @__PURE__ */ jsx30(DocumentDuplicateIcon2, { className: "inline w-5 h-5 align-text-bottom text-secondary", "aria-label": "duplicate" }),
@@ -12589,11 +12595,27 @@ function FormBuilder({
             ]
           }
         ),
-        (!mods || mods.showFormHead !== false) && /* @__PURE__ */ jsxs24(
-          "div",
+        !mods || mods.showFormHead !== false ? /* @__PURE__ */ jsx30("div", { className: "formHead", "data-test": "form-head", children: /* @__PURE__ */ jsxs24(
+          Collapse_default,
           {
-            className: "formHead border border-base-300 rounded-xl bg-base-200 shadow-sm p-4",
-            "data-test": "form-head",
+            isOpen: detailsOpen,
+            toggleCollapse: () => setDetailsOpen((open) => !open),
+            title: /* @__PURE__ */ jsxs24(
+              "button",
+              {
+                type: "button",
+                className: "w-full cursor-pointer text-left text-xl font-bold",
+                "aria-expanded": detailsOpen,
+                onClick: () => setDetailsOpen((open) => !open),
+                children: [
+                  "Form details",
+                  !detailsOpen && schemaData.title && /* @__PURE__ */ jsxs24("span", { className: "font-normal", children: [
+                    ": ",
+                    schemaData.title
+                  ] })
+                ]
+              }
+            ),
             children: [
               /* @__PURE__ */ jsxs24("div", { children: [
                 /* @__PURE__ */ jsx30("h5", { "data-test": "form-name-label", className: "text-xl mb-2", children: mods && mods.labels && typeof mods.labels.formNameLabel === "string" ? mods.labels.formNameLabel : "Form Name" }),
@@ -12631,11 +12653,11 @@ function FormBuilder({
                     )
                   }
                 )
-              ] })
+              ] }),
+              /* @__PURE__ */ jsx30(FormExtensionOutlet, { schema: schemaData, uiSchema: uiSchemaData })
             ]
           }
-        ),
-        /* @__PURE__ */ jsx30(FormExtensionOutlet, { schema: schemaData, uiSchema: uiSchemaData }),
+        ) }) : /* @__PURE__ */ jsx30(FormExtensionOutlet, { schema: schemaData, uiSchema: uiSchemaData }),
         /* @__PURE__ */ jsx30(CollapseAllContext.Provider, { value: collapseAll, children: /* @__PURE__ */ jsx30("div", { className: "form-body formBody mt-6", children: /* @__PURE__ */ jsx30(
           DragDropContext2,
           {

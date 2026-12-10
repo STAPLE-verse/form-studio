@@ -129,6 +129,10 @@ describe("duplicating an item", () => {
     )
     clickDuplicate(container)
     expect(screen.getByDisplayValue("pick_copy")).toBeTruthy()
-    expect(container.querySelectorAll("div.block.mt-4.pt-4.border-t").length).toBe(1)
+    // the form details box is open too, so leave it out
+    const openItems = Array.from(container.querySelectorAll("div.block.mt-4.pt-4.border-t")).filter(
+      (body) => !body.closest('[data-test="form-head"]')
+    )
+    expect(openItems.length).toBe(1)
   })
 })

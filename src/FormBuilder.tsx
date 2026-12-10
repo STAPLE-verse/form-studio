@@ -3,6 +3,7 @@
 import React, { ReactElement, useEffect } from "react"
 import { DragDropContext, Droppable, Draggable } from "@hello-pangea/dnd"
 import Card from "./Card"
+import Collapse from "./Collapse/Collapse"
 import Section from "./Section"
 import Add from "./Add"
 import MarkdownDescriptionInput from "./MarkdownDescriptionInput"
@@ -94,6 +95,12 @@ export default function FormBuilder({
   })
   useCollapseAllSync(setCardOpenState, collapseAll)
 
+  // starts open so a new form's name is in view; follows expand/collapse all
+  const [detailsOpen, setDetailsOpen] = React.useState(true)
+  useEffect(() => {
+    if (collapseAll.version > 0) setDetailsOpen(collapseAll.open)
+  }, [collapseAll])
+
   // undo/redo exist when the builder sits inside a FormStudioProvider
   const formStudio = useOptionalFormStudio()
   const undo = formStudio?.undo
@@ -121,7 +128,8 @@ export default function FormBuilder({
   const [copyOpen, setCopyOpen] = React.useState(false)
   const itemSource = mods?.itemSource
   const hasItems = Object.keys(schemaData.properties ?? {}).length > 0
-  const showToolbar = !!formStudio || hasItems || !!itemSource
+  const toolbarActions = mods?.toolbarActions
+  const showToolbar = !!formStudio || hasItems || !!itemSource || !!toolbarActions
 
   const addProperties: AddFormObjectParametersType = {
     schema: schemaData,
@@ -210,8 +218,9 @@ export default function FormBuilder({
               Copy from...
             </button>
           )}
+          {toolbarActions && <div className="ml-auto flex gap-2">{toolbarActions}</div>}
           {hasItems && (
-            <p className="text-base text-base-content/90" data-test="duplicate-help">
+            <p className="basis-full text-base text-base-content/90" data-test="duplicate-help">
               To copy a question in this form, use the{" "}
               <DocumentDuplicateIcon className="inline w-5 h-5 align-text-bottom text-secondary" aria-label="duplicate" />{" "}
               button at the bottom of that question.
@@ -241,55 +250,72 @@ export default function FormBuilder({
           ))}
         </ul>
       </div>
-      {(!mods || mods.showFormHead !== false) && (
-        <div
-          className="formHead border border-base-300 rounded-xl bg-base-200 shadow-sm p-4"
-          data-test="form-head"
-        >
-          <div>
-            <h5 data-test="form-name-label" className="text-xl mb-2">
-              {mods && mods.labels && typeof mods.labels.formNameLabel === "string"
-                ? mods.labels.formNameLabel
-                : "Form Name"}
-            </h5>
-            <input
-              value={schemaData.title || ""}
-              placeholder="Title"
-              type="text"
-              onChange={(ev) => {
-                onChange(
-                  stringify({
-                    ...schemaData,
-                    title: ev.target.value,
-                  }),
-                  uiSchema
-                )
-              }}
-              className="input text-base input-primary input-bordered w-full form-title mb-4 border-2 focus:!outline-secondary focus:!outline-[3px] focus:!outline-offset-0 focus:![--input-color:var(--color-secondary)]"
-            />
-          </div>
-          <div>
-            <h5 data-test="form-description-label" className="text-xl mb-2">
-              {mods && mods.labels && typeof mods.labels.formDescriptionLabel === "string"
-                ? mods.labels.formDescriptionLabel
-                : "Form Description"}
-            </h5>
-            <MarkdownDescriptionInput
-              value={schemaData.description || ""}
-              onChange={(val) =>
-                onChange(
-                  stringify({
-                    ...schemaData,
-                    description: val,
-                  }),
-                  uiSchema
-                )
-              }
-            />
-          </div>
+      {!mods || mods.showFormHead !== false ? (
+        <div className="formHead" data-test="form-head">
+          <Collapse
+            isOpen={detailsOpen}
+            toggleCollapse={() => setDetailsOpen((open) => !open)}
+            title={
+              <button
+                type="button"
+                className="w-full cursor-pointer text-left text-xl font-bold"
+                aria-expanded={detailsOpen}
+                onClick={() => setDetailsOpen((open) => !open)}
+              >
+                Form details
+                {!detailsOpen && schemaData.title && (
+                  <span className="font-normal">: {schemaData.title}</span>
+                )}
+              </button>
+            }
+          >
+            <div>
+              <h5 data-test="form-name-label" className="text-xl mb-2">
+                {mods && mods.labels && typeof mods.labels.formNameLabel === "string"
+                  ? mods.labels.formNameLabel
+                  : "Form Name"}
+              </h5>
+              <input
+                value={schemaData.title || ""}
+                placeholder="Title"
+                type="text"
+                onChange={(ev) => {
+                  onChange(
+                    stringify({
+                      ...schemaData,
+                      title: ev.target.value,
+                    }),
+                    uiSchema
+                  )
+                }}
+                className="input text-base input-primary input-bordered w-full form-title mb-4 border-2 focus:!outline-secondary focus:!outline-[3px] focus:!outline-offset-0 focus:![--input-color:var(--color-secondary)]"
+              />
+            </div>
+            <div>
+              <h5 data-test="form-description-label" className="text-xl mb-2">
+                {mods && mods.labels && typeof mods.labels.formDescriptionLabel === "string"
+                  ? mods.labels.formDescriptionLabel
+                  : "Form Description"}
+              </h5>
+              <MarkdownDescriptionInput
+                value={schemaData.description || ""}
+                onChange={(val) =>
+                  onChange(
+                    stringify({
+                      ...schemaData,
+                      description: val,
+                    }),
+                    uiSchema
+                  )
+                }
+              />
+            </div>
+            <FormExtensionOutlet schema={schemaData} uiSchema={uiSchemaData} />
+          </Collapse>
         </div>
+      ) : (
+        <FormExtensionOutlet schema={schemaData} uiSchema={uiSchemaData} />
       )}
-      <FormExtensionOutlet schema={schemaData} uiSchema={uiSchemaData} />
       <CollapseAllContext.Provider value={collapseAll}>
       <div className="form-body formBody mt-6">
         <DragDropContext

@@ -42,7 +42,9 @@ function Host({ initialSchema }: { initialSchema: object }) {
 
 // An open Collapse renders its body in a `block mt-4 pt-4` container; closed is `hidden`
 const openCount = (container: HTMLElement) =>
-  container.querySelectorAll("div.block.mt-4.pt-4.border-t").length
+  Array.from(container.querySelectorAll("div.block.mt-4.pt-4.border-t")).filter(
+    (body) => !body.closest('[data-test="form-head"]')
+  ).length
 
 function renameFirstKey(newKey: string) {
   const keyInput = screen.getAllByPlaceholderText("Key")[0]!

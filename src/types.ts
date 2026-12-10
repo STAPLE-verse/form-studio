@@ -1,4 +1,4 @@
-import { ReactElement, FunctionComponent } from "react"
+import { ReactElement, FunctionComponent, type ReactNode } from "react"
 import type { LocalReferenceResolutionStatus } from "./localReferences"
 import type { ItemSource } from "./itemSource"
 
@@ -297,6 +297,8 @@ export interface Mods {
   deactivatedFormInputs?: Array<string>
   newElementDefaultDataOptions?: DataOptions
   newElementDefaultUiSchema?: { [key: string]: any }
+  /** Host controls, such as a Save button, shown at the right of the builder toolbar. */
+  toolbarActions?: ReactNode
   /** Lets the user copy items from their other forms. Omit to hide the option. */
   itemSource?: ItemSource
 }
