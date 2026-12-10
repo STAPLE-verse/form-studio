@@ -19,7 +19,7 @@ export default function Add({
   hidden?: boolean
   tooltipDescription?: string
   labels?: ModLabels
-  // when both are given, "From another form" is offered as a third choice
+  // when both are given, "Copy from..." is offered as a third choice
   itemSource?: ItemSource
   addProperties?: AddFormObjectParametersType
 }): ReactElement {
@@ -100,7 +100,7 @@ export default function Add({
                   value: "section",
                   label: labels?.addSectionLabel ?? "Section",
                 },
-                ...(canCopy ? [{ value: "copy", label: "From another form" }] : []),
+                ...(canCopy ? [{ value: "copy", label: "Copy from..." }] : []),
               ]}
               onChange={(selection) => {
                 setCreateChoice(selection)

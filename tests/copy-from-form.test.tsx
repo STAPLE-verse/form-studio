@@ -84,7 +84,7 @@ const existing = {
 
 async function openDialogAndPickForm() {
   fireEvent.click(screen.getAllByTitle("Add a new item or section").at(-1)!)
-  fireEvent.click(screen.getByLabelText("From another form"))
+  fireEvent.click(screen.getByLabelText("Copy from..."))
   fireEvent.click(screen.getByText("Create"))
   const select = (await screen.findByText("Choose a form...")).closest("select")!
   fireEvent.change(select, { target: { value: "1" } })
@@ -97,7 +97,7 @@ describe("copy items from another form", () => {
   test("is only offered when the app provides an item source", () => {
     render(<Host initialSchema={existing} onChanged={() => undefined} />)
     fireEvent.click(screen.getAllByTitle("Add a new item or section").at(-1)!)
-    expect(screen.queryByLabelText("From another form")).toBeNull()
+    expect(screen.queryByLabelText("Copy from...")).toBeNull()
   })
 
   test("lists the user's forms and the items in the chosen form", async () => {
@@ -151,8 +151,26 @@ describe("copy items from another form", () => {
     }
     render(<Host initialSchema={existing} source={failing} onChanged={() => undefined} />)
     fireEvent.click(screen.getAllByTitle("Add a new item or section").at(-1)!)
-    fireEvent.click(screen.getByLabelText("From another form"))
+    fireEvent.click(screen.getByLabelText("Copy from..."))
     fireEvent.click(screen.getByText("Create"))
     await waitFor(() => expect(screen.getByText("Your forms could not be loaded.")).toBeTruthy())
+  })
+})
+
+describe("builder toolbar", () => {
+  afterEach(cleanup)
+
+  test("offers Copy from... at the top and explains how to duplicate a question", async () => {
+    render(<Host initialSchema={existing} source={itemSource} onChanged={() => undefined} />)
+
+    expect(screen.getByText(/button at the bottom of that question/)).toBeTruthy()
+    fireEvent.click(screen.getByRole("button", { name: "Copy from..." }))
+    expect(await screen.findByText("Copy from another form")).toBeTruthy()
+  })
+
+  test("has no Copy from... button without an item source", () => {
+    render(<Host initialSchema={existing} onChanged={() => undefined} />)
+
+    expect(screen.queryByRole("button", { name: "Copy from..." })).toBeNull()
   })
 })
