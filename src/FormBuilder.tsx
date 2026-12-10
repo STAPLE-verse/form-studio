@@ -24,7 +24,13 @@ import type { Mods, InitParameters, AddFormObjectParametersType } from "./types"
 import { builderControlAppearanceClass } from "./controlAppearance"
 import { FormExtensionOutlet } from "./extensions/outlets"
 import { useOptionalFormStudio } from "./FormStudioContext"
-import { ArrowUturnLeftIcon, ArrowUturnRightIcon } from "@heroicons/react/24/outline"
+import {
+  ArrowUturnLeftIcon,
+  ArrowUturnRightIcon,
+  DocumentDuplicateIcon,
+} from "@heroicons/react/24/outline"
+import CopyFromFormModal from "./CopyFromFormModal"
+import { addCopiedItems } from "./itemSource"
 import {
   CollapseAllContext,
   useCollapseAllSync,
@@ -112,6 +118,11 @@ export default function FormBuilder({
 
   const isFirstRender = React.useRef(true)
 
+  const [copyOpen, setCopyOpen] = React.useState(false)
+  const itemSource = mods?.itemSource
+  const hasItems = Object.keys(schemaData.properties ?? {}).length > 0
+  const showToolbar = !!formStudio || hasItems || !!itemSource
+
   const addProperties: AddFormObjectParametersType = {
     schema: schemaData,
     uischema: uiSchemaData,
@@ -139,6 +150,84 @@ export default function FormBuilder({
     <div
       className={`formBuilder ${builderControlAppearanceClass} ${className || ""}`}
     >
+      {showToolbar && (
+        <div
+          className="sticky z-20 mb-4 flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-base-300 bg-base-100 py-3"
+          // hosts with their own sticky header can push the toolbar below it
+          style={{ top: "var(--form-studio-toolbar-top, 0px)" }}
+          data-test="builder-toolbar"
+        >
+          {formStudio && (
+            <div className="flex gap-2" data-test="undo-redo-controls">
+              <button
+                type="button"
+                className="btn text-base btn-primary"
+                disabled={!formStudio.canUndo}
+                onClick={formStudio.undo}
+                title="Undo the last change (Ctrl/Cmd+Z)"
+              >
+                <ArrowUturnLeftIcon className="h-5 w-5" aria-hidden="true" />
+                Undo
+              </button>
+              <button
+                type="button"
+                className="btn text-base btn-secondary"
+                disabled={!formStudio.canRedo}
+                onClick={formStudio.redo}
+                title="Redo (Ctrl/Cmd+Shift+Z)"
+              >
+                <ArrowUturnRightIcon className="h-5 w-5" aria-hidden="true" />
+                Redo
+              </button>
+            </div>
+          )}
+          {hasItems && (
+            <div className="flex gap-2" data-test="collapse-all-controls">
+              <button
+                type="button"
+                className="btn text-base btn-primary"
+                onClick={() => setCollapseAll((prev) => ({ version: prev.version + 1, open: true }))}
+              >
+                Expand all
+              </button>
+              <button
+                type="button"
+                className="btn text-base btn-secondary"
+                onClick={() => setCollapseAll((prev) => ({ version: prev.version + 1, open: false }))}
+              >
+                Collapse all
+              </button>
+            </div>
+          )}
+          {itemSource && (
+            <button
+              type="button"
+              className="btn text-base btn-primary"
+              onClick={() => setCopyOpen(true)}
+              title="Copy items from another form to the end of this one"
+            >
+              <DocumentDuplicateIcon className="h-5 w-5" aria-hidden="true" />
+              Copy from...
+            </button>
+          )}
+          {hasItems && (
+            <p className="text-base text-base-content/90" data-test="duplicate-help">
+              To copy a question in this form, use the{" "}
+              <DocumentDuplicateIcon className="inline w-5 h-5 align-text-bottom text-secondary" aria-label="duplicate" />{" "}
+              button at the bottom of that question.
+            </p>
+          )}
+        </div>
+      )}
+      {itemSource && (
+        <CopyFromFormModal
+          isOpen={copyOpen}
+          onClose={() => setCopyOpen(false)}
+          itemSource={itemSource}
+          categoryHash={categoryHash}
+          onCopy={(contents, names) => addCopiedItems(addProperties, contents, names)}
+        />
+      )}
       <div
         className="alert text-base alert-warning mb-4 flex-col items-start"
         style={{
@@ -203,54 +292,6 @@ export default function FormBuilder({
       <FormExtensionOutlet schema={schemaData} uiSchema={uiSchemaData} />
       <CollapseAllContext.Provider value={collapseAll}>
       <div className="form-body formBody mt-6">
-        {(formStudio || (schemaData.properties && Object.keys(schemaData.properties).length > 0)) && (
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-            <div className="flex gap-2" data-test="undo-redo-controls">
-              {formStudio && (
-                <>
-                  <button
-                    type="button"
-                    className="btn text-base btn-primary"
-                    disabled={!formStudio.canUndo}
-                    onClick={formStudio.undo}
-                    title="Undo the last change (Ctrl/Cmd+Z)"
-                  >
-                    <ArrowUturnLeftIcon className="h-5 w-5" aria-hidden="true" />
-                    Undo
-                  </button>
-                  <button
-                    type="button"
-                    className="btn text-base btn-secondary"
-                    disabled={!formStudio.canRedo}
-                    onClick={formStudio.redo}
-                    title="Redo (Ctrl/Cmd+Shift+Z)"
-                  >
-                    <ArrowUturnRightIcon className="h-5 w-5" aria-hidden="true" />
-                    Redo
-                  </button>
-                </>
-              )}
-            </div>
-            {schemaData.properties && Object.keys(schemaData.properties).length > 0 && (
-              <div className="flex gap-2" data-test="collapse-all-controls">
-                <button
-                  type="button"
-                  className="btn text-base btn-primary"
-                  onClick={() => setCollapseAll((prev) => ({ version: prev.version + 1, open: true }))}
-                >
-                  Expand all
-                </button>
-                <button
-                  type="button"
-                  className="btn text-base btn-secondary"
-                  onClick={() => setCollapseAll((prev) => ({ version: prev.version + 1, open: false }))}
-                >
-                  Collapse all
-                </button>
-              </div>
-            )}
-          </div>
-        )}
         <DragDropContext
           onDragEnd={(result) =>
             onDragEnd(result, {
