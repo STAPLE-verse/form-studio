@@ -196,6 +196,8 @@ const numberInputs: { [key: string]: FormInput } = {
         types: ["integer"],
         widget: "number",
       },
+      { types: ["integer"], widget: "updown" },
+      { types: ["integer"], widget: "range" },
     ],
     defaultDataSchema: {},
     defaultUiSchema: {},
@@ -209,6 +211,8 @@ const numberInputs: { [key: string]: FormInput } = {
       {
         types: ["number"],
       },
+      { types: ["number"], widget: "updown" },
+      { types: ["number"], widget: "range" },
     ],
     defaultDataSchema: {},
     defaultUiSchema: {},

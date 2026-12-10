@@ -197,6 +197,10 @@ const defaultInputs: { [key: string]: FormInput } = {
         types: ["string"],
         format: "date-time",
       },
+      { types: ["string"], widget: "date-time" },
+      { types: ["string"], widget: "date-time", format: "date-time" },
+      { types: ["string"], widget: "alt-datetime" },
+      { types: ["string"], widget: "alt-datetime", format: "date-time" },
     ],
     defaultDataSchema: {
       format: "date-time",
@@ -213,6 +217,10 @@ const defaultInputs: { [key: string]: FormInput } = {
         types: ["string"],
         format: "date",
       },
+      { types: ["string"], widget: "date" },
+      { types: ["string"], widget: "date", format: "date" },
+      { types: ["string"], widget: "alt-date" },
+      { types: ["string"], widget: "alt-date", format: "date" },
     ],
     defaultDataSchema: {
       format: "date",
@@ -244,6 +252,9 @@ const defaultInputs: { [key: string]: FormInput } = {
       {
         types: ["boolean"],
       },
+      { types: ["boolean"], widget: "checkbox" },
+      { types: ["boolean"], widget: "radio" },
+      { types: ["boolean"], widget: "select" },
     ],
     defaultDataSchema: {},
     defaultUiSchema: {},
@@ -292,6 +303,11 @@ const defaultInputs: { [key: string]: FormInput } = {
     matchIf: [
       {
         types: ["string", "number", "integer", "array", "boolean", "null"],
+        enum: true,
+      },
+      {
+        types: ["string", "number", "integer", "array", "boolean", "null"],
+        widget: "select",
         enum: true,
       },
     ],
